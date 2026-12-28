@@ -1,0 +1,41 @@
+name: Angular and Node CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "ci/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  angular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tienda-hsn__angular/package-lock.json
+      - name: Install Angular dependencies
+        run: npm ci --prefix tienda-hsn__angular
+      - name: Build Angular frontend
+        run: npm run build --prefix tienda-hsn__angular
+      - name: Run Angular tests
+        run: npm test --prefix tienda-hsn__angular
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tienda-hsn__node/package-lock.json
+      - name: Install Node dependencies
+        run: npm ci --prefix tienda-hsn__node
+      - name: Build and test Express backend
+        run: npm test --prefix tienda-hsn__node
