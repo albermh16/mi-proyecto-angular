@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
+import { of } from 'rxjs';
+import { ServAPINode } from './servicios/serv-apinode';
+import { StorageGlobal } from './servicios/storage-global';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 
@@ -7,7 +10,11 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([]), provideHttpClient()]
+      providers: [
+        provideRouter([]),
+        { provide: ServAPINode, useValue: { GetCategorias: () => of({ codigo: 0, datos: { categorias: [] } }) } },
+        { provide: StorageGlobal, useValue: { GetDatosCliente: () => signal(null), GetCarrito: () => signal({ itemsPedido: [] }) } }
+      ]
     }).compileComponents();
   });
 
